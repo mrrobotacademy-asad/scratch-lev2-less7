@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr Robot Academy - تحدي الذكاء الاصطناعي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6c5ce7;
+            --secondary: #00cec9;
+            --correct: #2ed573;
+            --wrong: #ff4757;
+            --warning: #f1c40f;
+            --bg: #0f0c29;
+            --card-bg: rgba(255, 255, 255, 0.08);
+            --radius: 15px;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: radial-gradient(circle at center, #1e1b4b, #0f0c29);
+            color: white;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        .header { text-align: center; padding: 25px; width: 100%; }
+        
+        .logo-img { 
+            width: 220px; height: auto; max-height: 100px;
+            object-fit: contain; border: 3px solid var(--secondary);
+            border-radius: 10px; padding: 5px;
+            background: rgba(255,255,255,0.1);
+            box-shadow: 0 0 20px rgba(0,206,201,0.3);
+        }
+
+        .container {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 25px; padding: 25px;
+            width: 90%; max-width: 800px;
+            margin-bottom: 50px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        .gallery-section {
+            margin: 20px 0 30px 0; padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: var(--radius);
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+        .gallery-title {
+            color: var(--secondary); margin-bottom: 15px;
+            font-size: 1.3rem; text-align: right; font-weight: bold;
+        }
+        .images-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .gallery-item {
+            position: relative; overflow: hidden;
+            border-radius: 12px; border: 2px solid rgba(255,255,255,0.1);
+            background: #000; aspect-ratio: 16 / 9;
+            display: flex; align-items: center; justify-content: center;
+            cursor: zoom-in; transition: 0.3s;
+        }
+        .gallery-item img {
+            max-width: 100%; max-height: 100%;
+            object-fit: contain; transition: 0.5s;
+        }
+
+        #lightbox {
+            display: none; position: fixed; z-index: 1000;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            justify-content: center; align-items: center;
+            cursor: zoom-out;
+        }
+        #lightbox img {
+            max-width: 90%; max-height: 80%;
+            border: 3px solid var(--secondary);
+            border-radius: 10px;
+        }
+
+        .explanation-slider {
+            position: relative; background: rgba(0,0,0,0.3);
+            border-radius: var(--radius); padding: 30px; margin: 20px 0;
+            min-height: 280px; display: flex; flex-direction: column;
+            justify-content: center; border-bottom: 5px solid var(--primary);
+        }
+        .explanation-card h3 { color: var(--secondary); margin-top: 0; font-size: 1.6rem; }
+        .slider-nav { display: flex; justify-content: center; gap: 15px; margin-top: 20px; }
+        .nav-btn {
+            background: var(--primary); border: none; color: white;
+            padding: 10px 25px; border-radius: 30px; cursor: pointer;
+            font-weight: bold; transition: 0.2s;
+        }
+        .nav-btn:disabled { background: #444; cursor: not-allowed; }
+        .code-block {
+            background: #1e1e1e; color: #58D68D; padding: 15px;
+            font-family: 'Fira Code', monospace; direction: ltr;
+            border-radius: 8px; margin: 15px 0; font-size: 1.1rem;
+        }
+        .status-bar {
+            display: flex; justify-content: space-between; background: rgba(0,0,0,0.4);
+            padding: 15px; border-radius: var(--radius); margin-bottom: 20px;
+        }
+        .code-display {
+            background: #000; padding: 25px; border-radius: var(--radius); font-family: 'Fira Code', monospace;
+            direction: ltr; text-align: left; border-left: 5px solid var(--primary); margin-bottom: 20px; font-size: 1.4rem;
+        }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .option-btn {
+            background: rgba(255,255,255,0.05); border: 2px solid rgba(255,255,255,0.1);
+            padding: 18px; color: white; cursor: pointer; border-radius: var(--radius); transition: 0.3s;
+        }
+        .option-btn:hover { background: var(--primary); }
+        .option-btn.selected { background: var(--primary); border-color: white; }
+        .btn-main {
+            background: linear-gradient(to right, var(--primary), #8e44ad);
+            color: white; border: none; padding: 18px 40px;
+            cursor: pointer; font-weight: 900; border-radius: 50px; font-size: 1.3rem;
+        }
+        .control-group { display: flex; gap: 10px; justify-content: center; margin-top: 30px; flex-wrap: wrap; }
+        .hidden { display: none !important; }
+        input[type="text"] {
+            width: 80%; padding: 15px; background: rgba(0,0,0,0.3); border: 2px solid var(--primary); color: white; border-radius: var(--radius); text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div id="lightbox" onclick="closeImg()">
+    <span style="position:absolute; top:20px; right:30px; color:white; font-size:40px; cursor:pointer;">&times;</span>
+    <img id="lightbox-img" src="">
+</div>
+
+<div class="header">
+    <img src="logo.png" alt="Mr Robot Academy" class="logo-img" onerror="this.src='https://via.placeholder.com/220x80/6c5ce7/ffffff?text=MR+ROBOT+ACADEMY';">
+    <h1 style="margin:15px 0;">خبير الذكاء الاصطناعي الصغير 🤖</h1>
+</div>
+
+<div class="container">
+    <div id="start-screen">
+        <div class="gallery-section">
+            <div class="gallery-title">📸 الكود اللي هنذاكره (مكعبات الـ AI):</div>
+            <div class="images-grid">
+                <div class="gallery-item" onclick="openImg(this)">
+                    <img src="a1.png" alt="AI Blocks">
+                </div>
+            </div>
+        </div>
+
+        <div class="explanation-slider">
+            <div id="slide-content"></div>
+            <div class="slider-nav">
+                <button class="nav-btn" onclick="moveSlide(-1)" id="prevSlide">السابق</button>
+                <span id="slide-num">1 / 30</span>
+                <button class="nav-btn" onclick="moveSlide(1)" id="nextSlide">التالي</button>
+            </div>
+        </div>
+
+        <div style="margin: 30px 0;">
+            <input type="text" id="username" placeholder="اكتب اسمك يا بطل البرمجة...">
+        </div>
+        <button class="btn-main" onclick="initQuiz()">ابدأ تحدي الـ 30 سؤال 🎯</button>
+    </div>
+
+    <div id="quiz-screen" class="hidden">
+        <div class="status-bar">
+            <div>⏰ <span id="timer-val">00:00</span></div>
+            <div id="progress-text">المكعب 1 / 30</div>
+            <div>⭐ <span id="score-val">0</span></div>
+        </div>
+        <div class="question-zone">
+            <h3 id="q-text"></h3>
+            <div class="code-display" id="q-code"></div>
+            <div id="options-container" class="options-grid"></div>
+            <div id="input-container" class="hidden">
+                <input type="text" id="user-code-input" placeholder="اكتب إجابتك هنا...">
+            </div>
+            <div id="hint-box" style="margin-top:20px; display:none; color:var(--warning); background:rgba(0,0,0,0.3); padding:10px; border-radius:10px;">
+                💡 تلميحة: <span id="hint-text"></span>
+            </div>
+            <div class="control-group">
+                <button class="option-btn" style="background:#555;" onclick="navigate(-1)" id="prev-btn">⬅️ السابق</button>
+                <button class="option-btn" style="background:var(--warning); color:#000;" onclick="skipQuestion()">⏭️ تخطي</button>
+                <button class="option-btn" style="background:var(--wrong);" onclick="revealAnswer()">🔑 إجابة</button>
+                <button class="btn-main" style="flex-grow:1;" onclick="handleStep()">تحقق ✅</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="result-screen" class="hidden">
+        <h1 style="font-size: 4rem;">🏆</h1>
+        <h2 id="congrats-msg">أنت عبقري ذكاء اصطناعي!</h2>
+        <p id="final-stats"></p>
+        <button class="btn-main" onclick="location.reload()">جولة جديدة 🔄</button>
+    </div>
+</div>
+
+<script>
+function openImg(el) {
+    document.getElementById('lightbox-img').src = el.querySelector('img').src;
+    document.getElementById('lightbox').style.display = 'flex';
+}
+function closeImg() { document.getElementById('lightbox').style.display = 'none'; }
+
+// 30 نقطة شرح تركز على مكعبات الكود والذكاء الاصطناعي
+const detailedExplanation = [
+    { title: "مفتاح التشغيل 🚩", code: "When green flag clicked", desc: "زي أي برنامج في سكراتش، لازم نضغط على العلم الأخضر عشان الكهرباء تمشي في المكعبات وتبدأ تشتغل." },
+    { title: "تشغيل العين 🎥", code: "turn on video on stage", desc: "أول خطوة للذكاء الاصطناعي هي جمع البيانات، وهنا بنستخدم الكاميرا كأنها عين الروبوت عشان يشوفنا." },
+    { title: "وضوح الرؤية 👓", code: "set video transparency to 0%", desc: "عشان عقل الـ AI يحلل الوش بدقة، لازم الصورة تكون واضحة جداً ومش شفافة (0% transparency)." },
+    { title: "المراقبة اللانهائية 🔄", code: "forever", desc: "الذكاء الاصطناعي لازم يفضل يراقب الكاميرا طول الوقت، مش يحلل مرة واحدة ويقفل، عشان كده بنستخدم الـ forever." },
+    { title: "المعالج الذكي 🧠", code: "analyse image from camera", desc: "ده أهم مكعب! هنا البرنامج بياخد الصورة ويبعتها للمخ الإلكتروني عشان يفككها ويفهم اللي فيها." },
+    { title: "مكعب الاستشعار 👥", code: "get # of faces", desc: "هنا الروبوت بيستخدم خوارزمية 'اكتشاف الوجوه' عشان يعد كام وش موجود في الكاميرا." },
+    { title: "اتخاذ القرار 🤔", code: "if ... then", desc: "ده منطق الـ AI؛ بنقوله لو لقيت شخص (عدد الوجوه أكبر من 0) ابدأ الخطوة اللي بعدها." },
+    { title: "قراءة المشاعر 😊", code: "get expression of face 1", desc: "الذكاء الاصطناعي بيحلل زوايا البق والعين عشان يعرف الشخص ده سعيد ولا حزين ولا 'Neutral' (عادي)." },
+    { title: "إظهار النتيجة 💬", code: "say (result) for 2 seconds", desc: "بعد ما الـ AI يفهم شعورك، بيستخدم مكعب الكلام عشان يورينا النتيجة اللي وصل لها." },
+    { title: "الرد التلقائي 😐", code: "Neutral", desc: "في الصورة، الشخص ملامحه هادية، فالـ AI حلل البيانات وطلع كلمة Neutral." },
+    { title: "الخطة البديلة 🚫", code: "else", desc: "لو الكاميرا ملقطتش أي وش (الشرط متنفذش)، الروبوت بيروح فوراً ينفذ اللي مكتوب جوه الـ else." },
+    { title: "تنبيه النظام 🗣️", code: "say 'no face'", desc: "لما توبي يقول 'no face' ده معناه إن خوارزمية البحث عن الوجوه ملقيتش أي بيانات تحللها." },
+    { title: "تكرار التحليل ⏱️", code: "Wait 2 seconds", desc: "بعد كل تحليل بنسيب الروبوت يستريح شوية عشان ميحصلش ضغط على المعالج ويقدر يعرض النتيجة بوضوح." },
+    { title: "مدخلات الـ AI (Input)", code: "Camera Stream", desc: "أي نظام ذكاء اصطناعي محتاج Input، وفي مشروعنا الـ Input هو صورة الكاميرا الحية." },
+    { title: "المعالجة (Processing)", code: "AI Analysis Block", desc: "مكعب Analyse هو اللي بيحول بكسلات الصورة لمعلومات مفيدة (وشوش ومشاعر)." },
+    { title: "المخرجات (Output)", code: "Speech Bubble", desc: "الـ Output هنا هو الكلام اللي بيطلع من توبي، ودي الطريقة اللي بنفهم بيها تفكير الروبوت." },
+    { title: "التعرف على الأنماط 🔍", code: "Pattern Recognition", desc: "الـ AI بيعرف الوش عن طريق التعرف على نمط العين والأنف والفم في الصورة." },
+    { title: "مكعبات التحكم 🟧", code: "Control Blocks", desc: "المكعبات البرتقالية هي اللي بتتحكم في 'وقت' و 'طريقة' تنفيذ الأوامر الذكية." },
+    { title: "مكعبات الرؤية 🟥", code: "Video Sensing Blocks", desc: "المكعبات الحمراء هي الإضافة الخاصة بالتعامل مع الفيديو والذكاء الاصطناعي." },
+    { title: "تحديد الشخص 👤", code: "Face 1", desc: "البرنامج بيقدر يحدد وش معين (رقم 1) عشان يحلله، حتى لو فيه زحمة قدام الكاميرا." },
+    { title: "تفاعل الآلة مع الإنسان 🤝", code: "Human-Machine Interaction", desc: "المشروع ده مثال حي لـ إزاي الآلة (الكمبيوتر) بتقدر تفهم مشاعر الإنسان وتتفاعل معاه." },
+    { title: "لون مكعب الكلام 🟪", code: "Looks (Purple)", desc: "المكعبات البنفسجية مسؤولة عن شكل الكائن وكلامه، وهي اللي بتخرج نتيجة التحليل." },
+    { title: "أهمية الـ 0% شفافية", code: "Clarity", desc: "لو الصورة باهتة، الـ AI ممكن يغلط ويفتكر الوش 'ظلال' مش إنسان حقيقي." },
+    { title: "المنطق الرياضي 🟢", code: "Operator (Greater than)", desc: "المكعب الأخضر (أكبر من) هو اللي بيحول العد (رقم) لقرار (أيوة أو لأ)." },
+    { title: "بطل المشروع 🐻", code: "Tobi Sprite", desc: "توبي هو الكائن اللي شايل كل البرمجة دي، وهو اللي بيمثل 'شخصية' الروبوت." },
+    { title: "التسلسل البرمجي 🪜", code: "Step-by-step", desc: "لاحظ إن الكود بيمشي بالترتيب: افتح كاميرا -> صور -> حلل -> اتكلم." },
+    { title: "سرعة الـ AI ⚡", code: "Real-time", desc: "بسبب الـ Forever، العملية دي بتحصل بسرعة البرق كل كام جزء من الثانية." },
+    { title: "تحليل البيانات الضخمة", code: "Data Processing", desc: "كل صورة فيها آلاف المعلومات، والـ AI بينقي منها بس 'تعبيرات الوش' اللي محتاجها." },
+    { title: "تطبيقات الـ AI", code: "Face ID Logic", desc: "نفس فكرة الكود ده هي اللي بتفتح موبايلك بالـ Face ID لما بيعرف وشك!" },
+    { title: "المبرمج المبدع 🎨", code: "Algorithm Design", desc: "ترتيبك للمكعبات دي هو اللي بيخلق 'خوارزمية' ذكية تقدر تفكر لوحدها." }
+];
+
+// 30 سؤال حصراً من مكعبات الكود وربطها بالـ AI
+const questions = [
+    { type: 'select', q: "أي مكعب يعتبر 'المفتاح' اللي بيشغل البرنامج كله؟", options: ["say", "forever", "flag clicked"], ans: "flag clicked", hint: "أول مكعب فوق خالص" },
+    { type: 'input', q: "عشان الـ AI يشوفنا بوضوح، بنخلي الـ transparency كام؟", ans: "0", hint: "مكتوب جوه المكعب الأحمر التاني" },
+    { type: 'select', q: "إيه وظيفة مكعب 'analyse image from camera'؟", options: ["بيمسح الصورة", "بيحلل ملامح الوش", "بيغير لون توبي"], ans: "بيحلل ملامح الوش", hint: "ده مخ الـ AI في الكود" },
+    { type: 'input', q: "لو توبي ملقاش أي وش قدامه، بيقول كلمة إيه؟", ans: "no face", hint: "بص على الكلام اللي جوه الـ else" },
+    { type: 'select', q: "مكعب 'forever' وظيفته إيه في مشروع الـ AI؟", options: ["يحلل الوش مرة واحدة", "يخلي التحليل شغال باستمرار", "يقفل الكاميرا"], ans: "يخلي التحليل شغال باستمرار", hint: "تكرار لا نهائي" },
+    { type: 'input', q: "الـ AI بيعد الوشوش بمكعب اسمه get # of ...؟", ans: "faces", hint: "مكتوبة جوه المكعب الأخضر" },
+    { type: 'select', q: "أي لون مكعبات مسؤول عن أوامر الذكاء الاصطناعي والكاميرا؟", options: ["أصفر", "أحمر داكن", "أزرق"], ans: "أحمر داكن", hint: "بص على لون مكعب analyse" },
+    { type: 'input', q: "الشرط بيقول: لو عدد الوجوه أكبر من ( ... )؟", ans: "0", hint: "بص على الرقم جوه المكعب الأخضر" },
+    { type: 'select', q: "إيه معنى كلمة 'Neutral' اللي طلعت في نتيجة التحليل؟", options: ["سعيد جداً", "حزين", "هادئ/طبيعي"], ans: "هادئ/طبيعي", hint: "تعبير وش الشخص في الصورة" },
+    { type: 'input', q: "توبي بيفضل يعرض النتيجة لمدة كام ثانية؟", ans: "2", hint: "مكتوب for ... seconds" },
+    { type: 'select', q: "مكعب 'get expression' بيعمل إيه؟", options: ["بيعرف العمر", "بيعرف المشاعر", "بيعرف الوزن"], ans: "بيعرف المشاعر", hint: "كلمة expression تعني تعبير" },
+    { type: 'input', q: "إيه الكلمة المكتوبة بعد كلمة analyse image from؟", ans: "camera", hint: "مصدر الصور للروبوت" },
+    { type: 'select', q: "مكعب الـ If/Else يعتبر مكعب (تحكم) ولا مكعب (حركة)؟", options: ["تحكم Control", "حركة Motion"], ans: "تحكم Control", hint: "لونه برتقالي وبيتحكم في المسار" },
+    { type: 'input', q: "الذكاء الاصطناعي بيجيب التعبير بتاع الوش رقم كام؟", ans: "1", hint: "مكتوب face 1" },
+    { type: 'select', q: "الـ Output (المخرجات) بتاع البرنامج ده بيظهر فين؟", options: ["في الكاميرا", "في فقاعة كلام توبي", "في ملف خارجي"], ans: "في فقاعة كلام توبي", hint: "مكعب Say" },
+    { type: 'input', q: "اسم الكائن اللي بنبرمجه في الصورة هو ...؟", ans: "Tobi", hint: "مكتوب في قائمة الـ Sprites" },
+    { type: 'select', q: "ليه بنحط مكعب 'wait' في الكود؟", options: ["عشان البرنامج يبوظ", "عشان نلحق نقرا النتيجة", "عشان نسحب صور أكتر"], ans: "عشان نلحق نقرا النتيجة", hint: "توقف مؤقت للراحة" },
+    { type: 'input', q: "في سكراتش، مكعبات الـ AI والـ Video بنلاقيها في قسم الـ ...؟", ans: "extensions", hint: "الإضافات البرمجية" },
+    { type: 'select', q: "الـ Input (المدخلات) اللي الـ AI بيحللها هي:", options: ["الصوت", "الصورة من الكاميرا", "الكيبورد"], ans: "الصورة من الكاميرا", hint: "المصدر اللي جاي منه البيانات" },
+    { type: 'input', q: "الروبوت بيفتح الكاميرا بمكعب turn on ...؟", ans: "video", hint: "كلمة فيديو بالانجليزي" },
+    { type: 'select', q: "لو فيه 3 أشخاص قدام الكاميرا، مكعب (get # of faces) هيطلع رقم كام؟", options: ["1", "3", "0"], ans: "3", hint: "بيعد كل اللي قدامه" },
+    { type: 'input', q: "مكعب say لونه إيه في الكود؟", ans: "بنفسجي", hint: "Purple" },
+    { type: 'select', q: "الـ AI بيقدر يعرف الوشوش بسبب عملية اسمها التعرف على الـ ...؟", options: ["الأنماط Patterns", "الألوان فقط", "الأصوات"], ans: "الأنماط Patterns", hint: "بيعرف شكل العين والمناخير" },
+    { type: 'input', q: "أي مكعب مسؤول عن 'اتخاذ القرار' في الكود؟", ans: "if", hint: "بيبدأ بحرف i" },
+    { type: 'select', q: "لو الكاميرا مقفولة، هل الـ AI هيقدر يحلل المشاعر؟", options: ["أيوة", "لأ"], ans: "لأ", hint: "مفيش بيانات مفيش تحليل" },
+    { type: 'input', q: "مكعب get expression بيطلع نتيجة التحليل من الـ ...؟", ans: "AI", hint: "اختصار الذكاء الاصطناعي" },
+    { type: 'select', q: "الهدف من الكود ده إننا نخلي الروبوت يعمل إيه؟", options: ["يلعب كورة", "يفهم مشاعرنا", "يرسم لوحة"], ans: "يفهم مشاعرنا", hint: "بص على فقاعة الكلام" },
+    { type: 'input', q: "مكعب الـ Forever لونه إيه؟", ans: "برتقالي", hint: "Orange" },
+    { type: 'select', q: "الذكاء الاصطناعي بيحلل الصورة بـ 'خطوات مرتبة' اسمها إيه؟", options: ["خوارزمية Algorithm", "لعبة Game", "صورة Photo"], ans: "خوارزمية Algorithm", hint: "خطوات حل المشكلة" },
+    { type: 'input', q: "توبي بيفتح الفيديو على الـ ...؟ (مكان العرض)", ans: "stage", hint: "مكتوب turn on video on stage" }
+];
+
+let currentSlide = 0, currentQ = 0, score = 0, seconds = 0, timer;
+
+function showSlide() {
+    const item = detailedExplanation[currentSlide];
+    document.getElementById('slide-content').innerHTML = `
+        <div class="explanation-card">
+            <h3>${item.title}</h3>
+            <div class="code-block">${item.code}</div>
+            <p style="font-size:1.2rem;">${item.desc}</p>
+        </div>
+    `;
+    document.getElementById('slide-num').innerText = `${currentSlide + 1} / 30`;
+    document.getElementById('prevSlide').disabled = currentSlide === 0;
+    document.getElementById('nextSlide').disabled = currentSlide === 29;
+}
+
+function moveSlide(dir) { currentSlide += dir; showSlide(); }
+
+function initQuiz() {
+    if(!document.getElementById('username').value.trim()) return alert("اكتب اسمك يا بطل!");
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('quiz-screen').classList.remove('hidden');
+    loadQuestion();
+    timer = setInterval(() => {
+        seconds++;
+        let m = Math.floor(seconds/60), s = seconds%60;
+        document.getElementById('timer-val').innerText = `${m}:${s < 10 ? '0'+s : s}`;
+    }, 1000);
+}
+
+function loadQuestion() {
+    const q = questions[currentQ];
+    document.getElementById('progress-text').innerText = `المكعب ${currentQ + 1} / 30`;
+    document.getElementById('q-text').innerText = q.q;
+    document.getElementById('q-code').innerText = q.code || '';
+    document.getElementById('hint-box').style.display = 'none';
+    if(q.type === 'select') {
+        document.getElementById('options-container').classList.remove('hidden');
+        document.getElementById('input-container').classList.add('hidden');
+        document.getElementById('options-container').innerHTML = '';
+        q.options.forEach(opt => {
+            const b = document.createElement('button');
+            b.className = 'option-btn' + (q.userAns === opt ? ' selected' : '');
+            b.innerText = opt;
+            b.onclick = () => {
+                document.querySelectorAll('.option-btn').forEach(x => x.classList.remove('selected'));
+                b.classList.add('selected'); q.userAns = opt;
+            };
+            document.getElementById('options-container').appendChild(b);
+        });
+    } else {
+        document.getElementById('options-container').classList.add('hidden');
+        document.getElementById('input-container').classList.remove('hidden');
+        document.getElementById('user-code-input').value = q.userAns || '';
+    }
+}
+
+function handleStep() {
+    const q = questions[currentQ];
+    const val = q.type === 'select' ? q.userAns : document.getElementById('user-code-input').value.trim();
+    if(!val) return alert("جاوب الأول يا بطل!");
+    if(val.toString().toLowerCase() === q.ans.toLowerCase()) {
+        if(!q.done) { score += 10; q.done = true; document.getElementById('score-val').innerText = score; }
+        if(currentQ < 29) { currentQ++; loadQuestion(); } else { finishQuiz(); }
+    } else {
+        document.getElementById('hint-box').style.display = 'block';
+        document.getElementById('hint-text').innerText = q.hint;
+    }
+}
+
+function navigate(dir) { if(currentQ + dir >= 0 && currentQ + dir < 30) { currentQ += dir; loadQuestion(); } }
+function skipQuestion() { if(currentQ < 29) { currentQ++; loadQuestion(); } else { finishQuiz(); } }
+function revealAnswer() {
+    if(confirm("خصم 10 نقط عشان تشوف الحل؟")) {
+        score -= 10; document.getElementById('score-val').innerText = score;
+        alert("الإجابة: " + questions[currentQ].ans);
+    }
+}
+function finishQuiz() {
+    clearInterval(timer);
+    document.getElementById('quiz-screen').classList.add('hidden');
+    document.getElementById('result-screen').classList.remove('hidden');
+    document.getElementById('final-stats').innerText = `يا ${document.getElementById('username').value}، جمعت ${score} نقطة في زمن ${Math.floor(seconds/60)}:${seconds%60}`;
+}
+
+window.onload = showSlide;
+</script>
+</body>
+</html>
